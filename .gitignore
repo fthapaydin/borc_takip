@@ -1,0 +1,19 @@
+# Sırlar
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+key.properties
+google-services.json
+GoogleService-Info.plist
+
+# Yerel veritabanı, geliştirme günlüğü
+.yerel/
+
+node_modules/
+*.log
+.DS_Store
+.idea/
+.vscode/
+*.iml
