@@ -58,7 +58,7 @@ ThemeData buildTheme(Brightness brightness) {
   final BorderRadius corner = BorderRadius.circular(6);
   final RoundedRectangleBorder shape = RoundedRectangleBorder(borderRadius: corner);
   TextStyle style(double size, FontWeight weight, [Color? color]) =>
-      TextStyle(fontFamily: family, fontSize: size, fontWeight: weight, color: color ?? ink.text, height: 1.35);
+      TextStyle(fontFamily: family, fontSize: size, fontWeight: weight, color: color ?? ink.text, height: 1.35, letterSpacing: 0);
   OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
     borderRadius: corner,
     borderSide: BorderSide(color: c, width: w),
@@ -150,8 +150,11 @@ ThemeData buildTheme(Brightness brightness) {
       backgroundColor: ink.sheet,
       selectedColor: ink.text,
       showCheckmark: false,
-      labelStyle: WidgetStateTextStyle.resolveWith(
-        (Set<WidgetState> s) => style(14, FontWeight.w500, s.contains(WidgetState.selected) ? ink.sheet : ink.text),
+      // Düğme yalnızca rengi duruma göre çözer, yazı biçiminin tamamını değil
+      labelStyle: style(
+        14,
+        FontWeight.w500,
+        WidgetStateColor.resolveWith((Set<WidgetState> s) => s.contains(WidgetState.selected) ? ink.sheet : ink.text),
       ),
     ),
     navigationBarTheme: NavigationBarThemeData(

@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:borc_takip/core/theme.dart';
+import 'package:flutter/rendering.dart';
 import 'package:borc_takip/app.dart';
 import 'package:borc_takip/data/api_client.dart';
 import 'package:borc_takip/data/notifications.dart';
@@ -277,6 +279,31 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
       expect(count('/summary') + (before > 1 ? 1 : 0), greaterThan(1));
+    });
+  }
+
+  for (final Brightness brightness in Brightness.values) {
+    testWidgets('seçim düğmeleri okunur: ${brightness.name}', (WidgetTester tester) async {
+      final ThemeData theme = buildTheme(brightness);
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: Scaffold(
+            body: Row(
+              children: <Widget>[
+                for (final bool selected in <bool>[true, false]) ChoiceChip(label: Text('$selected'), selected: selected, onSelected: (_) {}),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final bool selected in <bool>[true, false]) {
+        final Color text = tester.renderObject<RenderParagraph>(find.text('$selected')).text.style!.color!;
+        final Color back = selected ? theme.chipTheme.selectedColor! : theme.chipTheme.backgroundColor!;
+        final double a = text.computeLuminance() + 0.05, b = back.computeLuminance() + 0.05;
+        expect(a > b ? a / b : b / a, greaterThan(4.5), reason: 'seçili: $selected');
+      }
     });
   }
 
