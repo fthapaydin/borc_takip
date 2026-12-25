@@ -80,7 +80,7 @@ Sözlük: **cari** = borç ya da alacak ilişkisi olan kişi veya firma. **Alaca
 | ODE-2 | Ödeme kalandan fazla olamaz. Aynı anda iki ödeme girilse de aşılamaz. | Var | api |
 | ODE-3 | Düğmeye iki kez basmak ya da bağlantı kopunca yeniden denemek ikinci bir ödeme (veya kayıt, cari) oluşturmaz. | Var | api, uygulama |
 | ODE-4 | Ödeme silinmez, neden yazılarak iptal edilir; tutar kalana geri döner. | Var | api |
-| ODE-5 | Ödeme, kaydın kendi birimiyle girilir (altın borcu gramla kapanır). Tahsil edilen ₺ karşılığı nota yazılabilir. | Varsayım | |
+| ODE-5 | Ödeme hep kaydın kendi birimiyle girilir: altın borcu gramla kapanır, uygulama kur hesabı yapmaz. ₺ ile ödendiyse karşılığı olan gram girilir, ₺ tutarı nota yazılabilir. | Var | api, uygulama |
 | ODE-6 | İleri tarihli ödeme girilemez. | Var | api |
 
 ## 7. Vade (VAD)
@@ -125,10 +125,9 @@ Sözlük: **cari** = borç ya da alacak ilişkisi olan kişi veya firma. **Alaca
 ## Sizde bekleyen kararlar
 
 1. Ürünün adı. Geçici ad "Vade Defteri"; tek dosyadan değişir: `app/assets/marka.json`. Mağaza paket adı da ada göre bir kez seçilecek.
-2. Altın borcu ₺ ile ödenince ne olsun: o günkü kurla mı düşsün, yoksa hep gram mı girilsin? (ODE-5)
-3. Çeyrek, yarım, tam altın gibi adetli birimler gerekli mi? (KYT-2)
-4. Taksitli kayıt gerekli mi? (VAD-6)
-5. Firmada birden çok kişi kullanacak mı, herkes her şeyi görecek mi? (HSP-7)
-6. Aynı cariyle hem borç hem alacak varsa mahsuplaşma olsun mu? (CAR-2)
-7. Karşı taraf onayı yapılsın mı? (ONR-1)
-8. Kodları göndermek için e-posta sağlayıcısı, sunucu için barındırma ve bildirim için Firebase hesabı.
+2. Çeyrek, yarım, tam altın gibi adetli birimler gerekli mi? (KYT-2)
+3. Taksitli kayıt gerekli mi? (VAD-6)
+4. Firmada birden çok kişi kullanacak mı, herkes her şeyi görecek mi? (HSP-7)
+5. Aynı cariyle hem borç hem alacak varsa mahsuplaşma olsun mu? (CAR-2)
+6. Karşı taraf onayı yapılsın mı? (ONR-1)
+7. Kodları göndermek için e-posta sağlayıcısı, sunucu için barındırma ve bildirim için Firebase hesabı.

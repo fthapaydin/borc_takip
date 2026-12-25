@@ -98,6 +98,17 @@ test('ODE-2: ödeme kalandan fazla olamaz, aynı anda girilse de', async () => {
   assert.equal((await f.as('GET', `/debts/${id}`)).body.remaining, 10_000);
 });
 
+test('ODE-5: altın borcu yalnızca gramla kapanır, başka birimle ödeme reddedilir', async () => {
+  const f = await newFirm();
+  const id = await f.debt(await f.contact(), { unit: 'XAU24', amount: 100_000 });
+  const lira = await f.as('POST', `/debts/${id}/payments`, { requestId: uid(), amount: 50_000, paidOn: day(), unit: 'TRY' });
+  assert.equal(lira.status, 400);
+  assert.equal(lira.body.error.message, 'Ödeme, kaydın kendi birimiyle girilir.');
+  assert.equal((await f.as('GET', `/debts/${id}`)).body.remaining, 100_000);
+  assert.equal((await f.pay(id, 37_500)).status, 201);
+  assert.equal((await f.as('GET', `/debts/${id}`)).body.remaining, 62_500);
+});
+
 test('ODE-3: aynı istek kaç kez gelirse gelsin tek ödeme, tek kayıt, tek cari oluşur', async () => {
   const f = await newFirm();
   const c = await f.contact();

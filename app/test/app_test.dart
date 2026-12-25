@@ -267,6 +267,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey<String>('odeme-gir')));
       await tester.pumpAndSettle();
+      expect(find.text('₺ ile ödendiyse karşılığı olan gramı girin.'), findsOneWidget); // ODE-5
       await tester.enterText(find.byKey(const ValueKey<String>('tutar')), '40');
       await tester.tap(find.text('Kaydet'));
       await tester.pumpAndSettle(const Duration(milliseconds: 10));

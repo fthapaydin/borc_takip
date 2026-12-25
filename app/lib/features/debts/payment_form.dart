@@ -56,6 +56,7 @@ class _PaymentFormState extends ConsumerState<PaymentForm> with SubmitState {
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
             children: <Widget>[
               Text('${d.contactName}, kalan ${d.unit.format(d.remaining)}'),
+              if (d.unit.isGold) ...<Widget>[const SizedBox(height: 4), const Text('₺ ile ödendiyse karşılığı olan gramı girin.')],
               const SizedBox(height: 18),
               AmountField(
                 controller: _amount,
@@ -77,7 +78,7 @@ class _PaymentFormState extends ConsumerState<PaymentForm> with SubmitState {
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
                   labelText: 'Not (isteğe bağlı)',
-                  hintText: d.unit.isGold ? 'Ör. ₺ karşılığı' : 'Ör. havale, nakit, çek',
+                  hintText: d.unit.isGold ? 'Ör. ₺ tutarı' : 'Ör. havale, nakit, çek',
                   counterText: '',
                 ),
               ),

@@ -25,7 +25,7 @@ const createBody = z
   })
   .refine((b) => !b.dueDate || b.dueDate >= b.issueDate, 'Vade, kayıt tarihinden önce olamaz.');
 const updateBody = z.object({ dueDate: isoDate.nullable(), description: optionalText(500, 'Açıklama') });
-const paymentBody = z.object({ requestId: uuid, amount, paidOn: isoDate, note: optionalText(300, 'Not') });
+const paymentBody = z.strictObject({ requestId: uuid, amount, paidOn: isoDate, note: optionalText(300, 'Not') }, 'Ödeme, kaydın kendi birimiyle girilir.');
 
 const FILTERS = {
   open: 'cancelled_at is null and remaining > 0',
