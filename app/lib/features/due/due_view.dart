@@ -73,7 +73,6 @@ class DueView extends ConsumerWidget {
       Expanded(
         child: PagedList<Debt>(
           source: filter,
-          version: ref.watch(ledgerVersionProvider),
           fetch: (String? after) => ref.read(ledgerProvider).debts(status: filter.status, direction: filter.direction, after: after),
           row: DebtRow.new,
           empty: EmptyNote(

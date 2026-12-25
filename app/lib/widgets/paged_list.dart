@@ -1,15 +1,16 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/models.dart';
+import '../state.dart';
 import 'common.dart';
 
-/// Sayfa sayfa yüklenen liste (VAD-5). `source` değişince baştan, `version` değişince
-/// eldeki satırlar ekrandayken yenilenir.
+/// Sayfa sayfa yüklenen liste (VAD-5). `source` değişince baştan yüklenir, kayıtlar
+/// değişince eldeki satırlar ekrandayken yenilenir.
 class PagedList<T> extends StatefulWidget {
-  const PagedList({required this.source, required this.version, required this.fetch, required this.row, required this.empty, super.key});
+  const PagedList({required this.source, required this.fetch, required this.row, required this.empty, super.key});
 
   final Object source;
-  final int version;
   final Future<Chunk<T>> Function(String? after) fetch;
   final Widget Function(T item) row;
   final Widget empty;
@@ -24,18 +25,27 @@ class _PagedListState<T> extends State<PagedList<T>> {
   Object? _error;
   bool _loading = false;
   int _run = 0;
+  late final ProviderSubscription<int> _version;
 
   @override
   void initState() {
     super.initState();
+    _version = ProviderScope.containerOf(context, listen: false).listen<int>(ledgerVersionProvider, (_, _) => _load());
     _load();
+  }
+
+  @override
+  void dispose() {
+    _version.close();
+    super.dispose();
   }
 
   @override
   void didUpdateWidget(PagedList<T> old) {
     super.didUpdateWidget(old);
-    if (old.source != widget.source) _items = null;
-    if (old.source != widget.source || old.version != widget.version) _load();
+    if (old.source == widget.source) return;
+    _items = null;
+    _load();
   }
 
   Future<void> _load({bool more = false}) async {

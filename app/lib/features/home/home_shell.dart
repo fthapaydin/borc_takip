@@ -23,12 +23,20 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   int _tab = 0;
   DueFilter _filter = const DueFilter();
   late final AppLifecycleListener _lifecycle;
+  late final List<ProviderSubscription<Object?>> _subscriptions;
 
   @override
   void initState() {
     super.initState();
     // Uygulama saatler sonra öne gelince gün değişmiş olabilir: liste ve bildirimler tazelenir
     _lifecycle = AppLifecycleListener(onResume: () => ref.read(ledgerVersionProvider.notifier).bump());
+    // Üstte form açıkken de dinler; `ref.listen` örtülen ekranda duraklar
+    final ProviderContainer container = ProviderScope.containerOf(context, listen: false);
+    void sync(Object? _, Object? _) {
+      if (mounted) unawaited(syncReminders(ref));
+    }
+
+    _subscriptions = <ProviderSubscription<Object?>>[container.listen(ledgerVersionProvider, sync), container.listen(remindersProvider, sync)];
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       if (ref.read(remindersProvider) != 'kapali') await ref.read(notificationsProvider).requestPermission();
@@ -39,6 +47,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    for (final ProviderSubscription<Object?> s in _subscriptions) {
+      s.close();
+    }
     super.dispose();
   }
 
@@ -49,8 +60,6 @@ class _HomeShellState extends ConsumerState<HomeShell> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen<int>(ledgerVersionProvider, (_, _) => unawaited(syncReminders(ref)));
-    ref.listen<String?>(remindersProvider, (_, _) => unawaited(syncReminders(ref)));
     return Scaffold(
       body: SafeArea(
         bottom: false,

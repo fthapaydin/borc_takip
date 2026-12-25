@@ -134,6 +134,8 @@ void main() {
     await tap(find.byType(BackButton).last);
     await tester.pumpAndSettle();
     await tap('Ayarlar');
+    await see('Güvenlik');
+    await tester.scrollUntilVisible(key('cikis'), 200, scrollable: find.byType(Scrollable).first);
     await tap(key('cikis'));
     await tap(find.widgetWithText(TextButton, 'Çıkış yap'));
     await see('Parolamı unuttum');

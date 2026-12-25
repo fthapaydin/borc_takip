@@ -7,6 +7,7 @@ import '../../data/models.dart';
 import '../../state.dart';
 import '../../widgets/common.dart';
 import '../../widgets/ledger_parts.dart';
+import '../../widgets/live.dart';
 import '../due/due_view.dart';
 
 class SummaryView extends ConsumerWidget {
@@ -14,8 +15,11 @@ class SummaryView extends ConsumerWidget {
   final void Function(DueFilter) onShowDue;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => AsyncView<Summary>(
-    value: ref.watch(summaryProvider),
+  Widget build(BuildContext context, WidgetRef ref) =>
+      Live<AsyncValue<Summary>>(summaryProvider, builder: (BuildContext context, AsyncValue<Summary> value) => _content(context, ref, value));
+
+  Widget _content(BuildContext context, WidgetRef ref, AsyncValue<Summary> value) => AsyncView<Summary>(
+    value: value,
     onRetry: () => ref.invalidate(summaryProvider),
     builder: (Summary s) => RefreshIndicator(
       onRefresh: () => ref.refresh(summaryProvider.future),

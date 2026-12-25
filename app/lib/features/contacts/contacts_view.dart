@@ -68,7 +68,6 @@ class _ContactsViewState extends ConsumerState<ContactsView> {
         Expanded(
           child: PagedList<Contact>(
             source: (_query, _archived),
-            version: ref.watch(ledgerVersionProvider),
             fetch: (String? after) => ref.read(ledgerProvider).contacts(search: _query, archived: _archived, after: after),
             row: (Contact c) => _ContactRow(c, onTap: () => picking ? widget.onPick!(c) : push<void>(context, ContactScreen(c.id))),
             empty: _query.isNotEmpty

@@ -6,6 +6,7 @@ import '../../data/models.dart';
 import '../../state.dart';
 import '../../widgets/common.dart';
 import '../../widgets/ledger_parts.dart';
+import '../../widgets/live.dart';
 import '../../widgets/paged_list.dart';
 import '../debts/debt_form.dart';
 import 'contact_form.dart';
@@ -32,8 +33,9 @@ class _ContactScreenState extends ConsumerState<ContactScreen> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final AsyncValue<Contact> value = ref.watch(contactProvider(widget.id));
+  Widget build(BuildContext context) => Live<AsyncValue<Contact>>(contactProvider(widget.id), builder: _screen);
+
+  Widget _screen(BuildContext context, AsyncValue<Contact> value) {
     final Contact? contact = value.value;
     return Scaffold(
       appBar: AppBar(
@@ -103,7 +105,6 @@ class _ContactScreenState extends ConsumerState<ContactScreen> {
               Expanded(
                 child: PagedList<Debt>(
                   source: _status,
-                  version: ref.watch(ledgerVersionProvider),
                   fetch: (String? after) => ref.read(ledgerProvider).debts(status: _status, contactId: c.id, after: after),
                   row: (Debt d) => DebtRow(d, showContact: false),
                   empty: const EmptyNote(title: 'Burada kayıt yok'),

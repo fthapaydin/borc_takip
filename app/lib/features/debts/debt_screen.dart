@@ -7,6 +7,7 @@ import '../../data/models.dart';
 import '../../state.dart';
 import '../../widgets/common.dart';
 import '../../widgets/ledger_parts.dart';
+import '../../widgets/live.dart';
 import 'debt_edit_form.dart';
 import 'payment_form.dart';
 
@@ -47,8 +48,10 @@ class DebtScreen extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final AsyncValue<DebtDetail> value = ref.watch(debtProvider(id));
+  Widget build(BuildContext context, WidgetRef ref) =>
+      Live<AsyncValue<DebtDetail>>(debtProvider(id), builder: (BuildContext context, AsyncValue<DebtDetail> value) => _screen(context, ref, value));
+
+  Widget _screen(BuildContext context, WidgetRef ref, AsyncValue<DebtDetail> value) {
     final DebtDetail? debt = value.value;
     final bool editable = debt != null && debt.status != DebtStatus.cancelled;
     return Scaffold(

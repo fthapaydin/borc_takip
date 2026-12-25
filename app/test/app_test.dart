@@ -248,6 +248,38 @@ void main() {
     expect(sent[0]['amount'], 40500);
   });
 
+  for (final int delay in const <int>[0, 30, 400]) {
+    testWidgets('ODE-1: ödemeden sonra altta kalan ekranlar yenilenir (yanıt $delay ms)', (WidgetTester tester) async {
+      store.values['oturum'] = savedSession('1');
+      bool paid = false;
+      await pumpApp(
+        tester,
+        handler: (http.Request r) async {
+          if (delay > 0) await Future<void>.delayed(Duration(milliseconds: delay));
+          if (r.url.path.endsWith('/payments')) paid = true;
+          if (r.url.path.endsWith('/debts/d1')) return reply(debtJson(remaining: paid ? 60000 : 100000));
+          return defaults(r);
+        },
+      );
+      await tester.tap(find.text('Demir İnşaat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('odeme-gir')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey<String>('tutar')), '40');
+      await tester.tap(find.text('Kaydet'));
+      await tester.pumpAndSettle(const Duration(milliseconds: 10));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.text('60 gr 24 ayar'), findsOneWidget);
+      final int before = count('/summary');
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(count('/summary') + (before > 1 ? 1 : 0), greaterThan(1));
+    });
+  }
+
   for (final (Size size, double scale) in const <(Size, double)>[(Size(320, 640), 1.0), (Size(390, 844), 1.6), (Size(1200, 800), 1.0)]) {
     testWidgets('ekranlar taşmaz: ${size.width.toInt()} genişlik, yazı ×$scale', (WidgetTester tester) async {
       store.values['oturum'] = savedSession('1');
