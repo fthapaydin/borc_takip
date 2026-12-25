@@ -22,12 +22,12 @@ Sözlük: **cari** = borç ya da alacak ilişkisi olan kişi veya firma. **Alaca
 
 | No | Kural | Durum | Kontrol |
 |---|---|---|---|
-| HSP-1 | Firma e-posta ve parolayla kaydolur. Hesap, e-postaya giden 6 haneli kod girilince açılır. | Eksik | |
-| HSP-2 | Kayıt, giriş ve şifremi unuttum yanıtları bir e-postanın kayıtlı olup olmadığını belli etmez. E-posta zaten kayıtlıysa ekrana değil, o adrese "zaten hesabınız var" yazılır. | Eksik | |
-| HSP-3 | Şifremi unuttum: 6 haneli kod 15 dakika geçerlidir, bir kez kullanılır, 5 yanlış denemede ölür. | Eksik | |
-| HSP-4 | Parola sıfırlanınca bütün cihazlardaki oturumlar kapanır. | Eksik | |
-| HSP-5 | Parola değiştirmek eski parolayı ister; diğer cihazlar kapanır, bu cihaz açık kalır. | Eksik | |
-| HSP-6 | Parola en az 8, en çok 128 karakterdir; çok bilinen parolalar ve e-postanın kendisi kabul edilmez. | Eksik | |
+| HSP-1 | Firma e-posta ve parolayla kaydolur. Hesap, e-postaya giden 6 haneli kod girilince açılır. | Var | api |
+| HSP-2 | Kayıt, giriş ve şifremi unuttum yanıtları bir e-postanın kayıtlı olup olmadığını belli etmez. E-posta zaten kayıtlıysa ekrana değil, o adrese "zaten hesabınız var" yazılır. | Var | api |
+| HSP-3 | Şifremi unuttum: 6 haneli kod 15 dakika geçerlidir, bir kez kullanılır, 5 yanlış denemede ölür. | Var | api |
+| HSP-4 | Parola sıfırlanınca bütün cihazlardaki oturumlar kapanır. | Var | api |
+| HSP-5 | Parola değiştirmek eski parolayı ister; diğer cihazlar kapanır, bu cihaz açık kalır. | Var | api |
+| HSP-6 | Parola en az 8, en çok 128 karakterdir; çok bilinen parolalar ve e-postanın kendisi kabul edilmez. | Var | api |
 | HSP-7 | Her firmanın tek kullanıcısı vardır: sahibi. | Varsayım | |
 | HSP-8 | Kullanıcı hesabını uygulama içinden kapatabilir. Mağazalar bunu zorunlu tutuyor. | Eksik | |
 
@@ -36,9 +36,9 @@ Sözlük: **cari** = borç ya da alacak ilişkisi olan kişi veya firma. **Alaca
 | No | Kural | Durum | Kontrol |
 |---|---|---|---|
 | OTR-1 | Başarılı ve başarısız her giriş kayda geçer: kim, ne zaman, hangi cihaz, hangi IP, sonuç. Kullanıcı kendi geçmişini Ayarlar'da görür. | Eksik | |
-| OTR-2 | Aynı e-posta ve IP için 15 dakikada 5, aynı e-posta için toplam 20 yanlış denemeden sonra giriş 15 dakika durur. Olmayan hesapta da aynı davranır. Aynı anda gönderilen denemeler sınırı aşamaz. | Eksik | |
-| OTR-3 | Erişim anahtarı 15 dakika, yenileme anahtarı 60 gün geçerlidir. Her yenilemede ikisi de değişir. | Eksik | |
-| OTR-4 | Kullanılıp değişmiş bir yenileme anahtarı tekrar gelirse çalınmış sayılır, oturum kapanır. Yanıt yolda kaybolduysa aynı anahtarla yeniden denenebilir. | Eksik | |
+| OTR-2 | Aynı e-posta ve IP için 15 dakikada 5, aynı e-posta için toplam 20 yanlış denemeden sonra giriş 15 dakika durur. Olmayan hesapta da aynı davranır. Aynı anda gönderilen denemeler sınırı aşamaz. | Var | api |
+| OTR-3 | Erişim anahtarı 15 dakika, yenileme anahtarı 60 gün geçerlidir. Her yenilemede ikisi de değişir. | Var | api |
+| OTR-4 | Kullanılıp değişmiş bir yenileme anahtarı tekrar gelirse çalınmış sayılır, oturum kapanır. Yanıt yolda kaybolduysa aynı anahtarla yeniden denenebilir. | Var | api |
 | OTR-5 | Kullanıcı açık cihazlarını görür, istediğini ya da diğerlerinin tümünü kapatır. Kapatılan oturum hemen geçersiz olur. | Eksik | |
 | OTR-6 | Çıkışta sunucudaki oturum kapanır, cihazdaki anahtar ve bildirimler silinir. | Eksik | |
 | OTR-7 | Oturum anahtarı telefonun güvenli deposunda durur. | Eksik | |
@@ -47,46 +47,46 @@ Sözlük: **cari** = borç ya da alacak ilişkisi olan kişi veya firma. **Alaca
 
 | No | Kural | Durum | Kontrol |
 |---|---|---|---|
-| YET-1 | Bir firma başka firmanın hiçbir kaydını göremez, değiştiremez, kendi kaydını onunkine bağlayamaz. Bunu veritabanı zorlar (satır güvenliği ve firma numaralı bağlar); sunucudaki bir hata bunu delemez. | Eksik | |
-| YET-2 | Sunucu firma bilgisini yalnızca oturumdan alır, istekten asla. | Eksik | |
-| YET-3 | Firma kayıtlarını okuyan veritabanı rolü parola ve oturum tablolarını göremez; oturum rolü de firma kayıtlarını göremez. | Eksik | |
+| YET-1 | Bir firma başka firmanın hiçbir kaydını göremez, değiştiremez, kendi kaydını onunkine bağlayamaz. Bunu veritabanı zorlar (satır güvenliği ve firma numaralı bağlar); sunucudaki bir hata bunu delemez. | Var | api |
+| YET-2 | Sunucu firma bilgisini yalnızca oturumdan alır, istekten asla. | Var | api |
+| YET-3 | Firma kayıtlarını okuyan veritabanı rolü parola ve oturum tablolarını göremez; oturum rolü de firma kayıtlarını göremez. | Var | api |
 
 ## 4. Cari (CAR)
 
 | No | Kural | Durum | Kontrol |
 |---|---|---|---|
-| CAR-1 | Carinin adı zorunlu, telefonu ve notu isteğe bağlıdır. | Eksik | |
+| CAR-1 | Carinin adı zorunlu, telefonu ve notu isteğe bağlıdır. Arama Türkçe harfe takılmaz ("isik" yazınca "Işık" bulunur). | Var | api |
 | CAR-2 | Cari ayrıntısında her birim için ayrı alacak ve borç kalanı görünür. Alacak ile borç birbirinden düşülmez. | Varsayım | |
-| CAR-3 | Cari silinmez, arşivlenir. Kapanmamış kaydı olan cari arşivlenemez, arşivdeki cariye kayıt girilemez. | Eksik | |
+| CAR-3 | Cari silinmez, arşivlenir. Kapanmamış kaydı olan cari arşivlenemez, arşivdeki cariye kayıt girilemez. | Var | api |
 
 ## 5. Borç ve alacak (KYT)
 
 | No | Kural | Durum | Kontrol |
 |---|---|---|---|
-| KYT-1 | Kayıt bir cariye bağlıdır ve ya alacak ya borçtur. | Eksik | |
+| KYT-1 | Kayıt bir cariye bağlıdır ve ya alacak ya borçtur. | Var | api |
 | KYT-2 | Birimler: ₺, dolar, euro, sterlin, gram altın (24 ayar) ve gram altın (22 ayar). | Varsayım | |
-| KYT-3 | Tutar tam sayı tutulur: para kuruş, altın miligram olarak. Kayan noktalı sayı hiçbir yerde kullanılmaz. | Eksik | |
-| KYT-4 | Farklı birimler toplanmaz ve birbirine çevrilmez; toplamlar birim birim gösterilir. | Eksik | |
-| KYT-5 | Kaydın tutarı, birimi, yönü ve carisi sonradan değişmez. Yanlışsa neden yazılarak iptal edilir, yenisi girilir. Vade ve açıklama değişebilir. | Eksik | |
-| KYT-6 | Kayıt silinmez, iptal edilir. Geçerli ödemesi olan kayıt, ödemeleri iptal edilmeden iptal edilemez. | Eksik | |
-| KYT-7 | Ekleme, vade değişikliği, ödeme ve iptallerin hepsi işlem geçmişine kim, ne zaman, neyi bilgisiyle yazılır. Geçmiş değiştirilemez. | Eksik | |
+| KYT-3 | Tutar tam sayı tutulur: para kuruş, altın miligram olarak. Kayan noktalı sayı hiçbir yerde kullanılmaz. | Var | api |
+| KYT-4 | Farklı birimler toplanmaz ve birbirine çevrilmez; toplamlar birim birim gösterilir. | Var | api |
+| KYT-5 | Kaydın tutarı, birimi, yönü ve carisi sonradan değişmez. Yanlışsa neden yazılarak iptal edilir, yenisi girilir. Vade ve açıklama değişebilir. | Var | api |
+| KYT-6 | Kayıt silinmez, iptal edilir. Geçerli ödemesi olan kayıt, ödemeleri iptal edilmeden iptal edilemez. | Var | api |
+| KYT-7 | Ekleme, vade değişikliği, ödeme ve iptallerin hepsi işlem geçmişine kim, ne zaman, neyi bilgisiyle yazılır. Geçmiş değiştirilemez. | Var | api |
 
 ## 6. Ödeme (ODE)
 
 | No | Kural | Durum | Kontrol |
 |---|---|---|---|
-| ODE-1 | Kısmi ödeme girilir ve kalandan düşer. Kalan sıfırlanınca kayıt kapanır. | Eksik | |
-| ODE-2 | Ödeme kalandan fazla olamaz. Aynı anda iki ödeme girilse de aşılamaz. | Eksik | |
-| ODE-3 | Düğmeye iki kez basmak ya da bağlantı kopunca yeniden denemek ikinci bir ödeme (veya kayıt, cari) oluşturmaz. | Eksik | |
-| ODE-4 | Ödeme silinmez, neden yazılarak iptal edilir; tutar kalana geri döner. | Eksik | |
+| ODE-1 | Kısmi ödeme girilir ve kalandan düşer. Kalan sıfırlanınca kayıt kapanır. | Var | api |
+| ODE-2 | Ödeme kalandan fazla olamaz. Aynı anda iki ödeme girilse de aşılamaz. | Var | api |
+| ODE-3 | Düğmeye iki kez basmak ya da bağlantı kopunca yeniden denemek ikinci bir ödeme (veya kayıt, cari) oluşturmaz. | Var | api |
+| ODE-4 | Ödeme silinmez, neden yazılarak iptal edilir; tutar kalana geri döner. | Var | api |
 | ODE-5 | Ödeme, kaydın kendi birimiyle girilir (altın borcu gramla kapanır). Tahsil edilen ₺ karşılığı nota yazılabilir. | Varsayım | |
-| ODE-6 | İleri tarihli ödeme girilemez. | Eksik | |
+| ODE-6 | İleri tarihli ödeme girilemez. | Var | api |
 
 ## 7. Vade (VAD)
 
 | No | Kural | Durum | Kontrol |
 |---|---|---|---|
-| VAD-1 | "Bugün" Türkiye saatine göre belirlenir. | Eksik | |
+| VAD-1 | "Bugün" Türkiye saatine göre belirlenir. | Var | api |
 | VAD-2 | Vade günü geciken sayılmaz; ertesi gün gecikir. | Varsayım | |
 | VAD-3 | Vadesi belli olmayan kayıt girilebilir; listede en sonda durur, hatırlatması olmaz. | Varsayım | |
 | VAD-4 | Özet ekranında toplam alacak, toplam borç, bugün vadesi gelenler ve gecikenler görünür. | Eksik | |
@@ -107,12 +107,12 @@ Sözlük: **cari** = borç ya da alacak ilişkisi olan kişi veya firma. **Alaca
 
 | No | Kural | Durum | Kontrol |
 |---|---|---|---|
-| GUV-1 | Parolalar yalnızca scrypt özetiyle saklanır; hiçbir yanıtta ve günlükte yer almaz. | Eksik | |
-| GUV-2 | Oturum anahtarları ve kodlar veritabanında yalnızca özet olarak durur. | Eksik | |
-| GUV-3 | Kullanıcıya ham veritabanı hatası gösterilmez, anlaşılır Türkçe açıklama gösterilir. | Eksik | |
+| GUV-1 | Parolalar yalnızca scrypt özetiyle saklanır; hiçbir yanıtta ve günlükte yer almaz. | Var | api |
+| GUV-2 | Oturum anahtarları ve kodlar veritabanında yalnızca özet olarak durur. | Var | api |
+| GUV-3 | Kullanıcıya ham veritabanı hatası gösterilmez, anlaşılır Türkçe açıklama gösterilir. | Var | api |
 | GUV-4 | Yayın sürümü düz HTTP ile sunucuya bağlanmaz. | Eksik | |
-| GUV-5 | Üretimde gizli anahtar ya da e-posta sağlayıcısı yoksa sunucu açılmaz. Kodlar günlüğe yalnızca geliştirmede yazılır. | Eksik | |
-| GUV-6 | IP başına istek sınırı vardır. | Eksik | |
+| GUV-5 | Üretimde gizli anahtar ya da e-posta sağlayıcısı yoksa sunucu açılmaz. Kodlar günlüğe yalnızca geliştirmede yazılır. | Var | api |
+| GUV-6 | IP başına istek sınırı vardır. | Var | api |
 
 ## 10. Öneriler (kodu yok, onayınızı bekliyor)
 

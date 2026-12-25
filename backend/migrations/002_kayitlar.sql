@@ -5,6 +5,10 @@ create function app_firm_id() returns uuid language sql stable as
 create function app_user_id() returns uuid language sql stable as
   $$ select nullif(current_setting('app.user_id', true), '')::uuid $$;
 
+-- Arama Türkçe harfe ve büyüklüğe takılmaz: "isik" yazınca "Işık" bulunur
+create function search_fold(value text) returns text language sql immutable as
+  $$ select lower(translate(value, 'ÇĞIİÖŞÜçğıöşüÂâÎîÛû', 'cgiiosucgiosuaaiiuu')) $$;
+
 create table contacts (
   id uuid primary key default gen_random_uuid(),
   firm_id uuid not null references firms(id),

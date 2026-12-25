@@ -52,6 +52,6 @@ async function stop(): Promise<void> {
   server.close();
   await database.close();
   await postgres.stop();
-  process.exit(0);
+  process.exitCode = 0;
 }
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGBREAK'] as const) process.on(signal, () => void stop());

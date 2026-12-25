@@ -12,7 +12,7 @@ export async function startPostgres(folder: string, port: number, password: stri
     password,
     persistent,
     initdbFlags: ['--encoding=UTF8', '--locale=C'],
-    postgresFlags: ['-c', 'listen_addresses=127.0.0.1', '-c', 'log_min_messages=fatal'],
+    postgresFlags: ['-c', 'listen_addresses=127.0.0.1'],
     onLog: () => {},
     onError: (err) => { if (err) console.error('PostgreSQL:', err); },
   });

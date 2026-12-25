@@ -14,10 +14,20 @@ const fields = {
 };
 const createBody = z.object({ requestId: uuid, ...fields });
 const updateBody = z.object(fields);
+const cursor = z.tuple([z.string(), uuid]);
+const encodeCursor = (c: z.infer<typeof cursor>): string => Buffer.from(JSON.stringify(c)).toString('base64url');
+function decodeCursor(text: string, ctx: z.RefinementCtx): z.infer<typeof cursor> {
+  try {
+    return cursor.parse(JSON.parse(Buffer.from(text, 'base64url').toString()));
+  } catch {
+    ctx.addIssue({ code: 'custom', message: 'Sayfa bilgisi geçersiz.' });
+    return z.NEVER;
+  }
+}
 const listQuery = z.object({
   q: z.string().trim().max(120).default(''),
   archived: z.enum(['true', 'false']).default('false'),
-  after: z.string().max(200).optional(),
+  after: z.string().max(1000).transform(decodeCursor).optional(),
 });
 const PAGE = 100;
 
@@ -34,21 +44,21 @@ export function contactRoutes(database: Database): Router {
 
   r.get('/', async (req, res) => {
     const { q, archived, after } = listQuery.parse(req.query);
-    const [afterName, afterId] = after ? (JSON.parse(Buffer.from(after, 'base64url').toString()) as [string, string]) : [null, null];
+    const [afterName, afterId] = after ?? [null, null];
     const items = await database.firm(sessionOf(req), (db) =>
       many<{ id: string; name: string }>(
         db,
         `select ${COLUMNS}, ${BALANCES} from contacts c
          where (c.archived_at is not null) = $1::boolean
-           and ($2 = '' or strpos(lower(c.name), lower($2)) > 0 or strpos(coalesce(c.phone, ''), $2) > 0)
-           and ($3::text is null or (lower(c.name), c.id) > (lower($3), $4::uuid))
-         order by lower(c.name), c.id limit ${PAGE + 1}`,
+           and ($2 = '' or strpos(search_fold(c.name), search_fold($2)) > 0 or strpos(coalesce(c.phone, ''), $2) > 0)
+           and ($3::text is null or (c.name collate "tr-x-icu", c.id) > ($3 collate "tr-x-icu", $4::uuid))
+         order by c.name collate "tr-x-icu", c.id limit ${PAGE + 1}`,
         [archived === 'true', q, afterName, afterId],
       ),
     );
     const page = items.slice(0, PAGE);
     const last = page.at(-1);
-    const next = items.length > PAGE && last ? Buffer.from(JSON.stringify([last.name, last.id])).toString('base64url') : null;
+    const next = items.length > PAGE && last ? encodeCursor([last.name, last.id]) : null;
     res.json({ items: page, next });
   });
 
