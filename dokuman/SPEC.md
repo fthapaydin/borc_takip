@@ -6,11 +6,12 @@ Bu dosya sistemin **ne yapması gerektiğini** söyler. Sıra hep aynıdır: ön
 
 Durumlar:
 - **Var**: kodu yazıldı ve sağdaki kontrolle denendi.
-- **Eksik**: kural belli, kodu yok ya da denenmedi.
+- **Denenmedi**: kodu var, gerçek ortamda bakılmadı.
+- **Eksik**: kural belli, kodu yok.
 - **Öneri**: benim fikrim, onayınız yok. Kodu yazılmadı.
 - **Varsayım**: siz söylemediniz, işi yürütmek için ben seçtim. Yanlışsa söyleyin, değişir.
 
-Kontroller: `api` = `cd backend && npm test`, `uygulama` = `cd app && flutter test`, `akış` = gerçek sunucuya bağlı uçtan uca deneme (`app/integration_test`).
+Kontroller: `api` = `cd backend && npm test`, `uygulama` = `cd app && flutter test`, `akış` = gerçek sunucuya bağlı uçtan uca deneme (`cd app && flutter test e2e`).
 
 ## Ürün
 
@@ -22,9 +23,9 @@ Sözlük: **cari** = borç ya da alacak ilişkisi olan kişi veya firma. **Alaca
 
 | No | Kural | Durum | Kontrol |
 |---|---|---|---|
-| HSP-1 | Firma e-posta ve parolayla kaydolur. Hesap, e-postaya giden 6 haneli kod girilince açılır. | Var | api |
+| HSP-1 | Firma e-posta ve parolayla kaydolur. Hesap, e-postaya giden 6 haneli kod girilince açılır. | Var | api, akış |
 | HSP-2 | Kayıt, giriş ve şifremi unuttum yanıtları bir e-postanın kayıtlı olup olmadığını belli etmez. E-posta zaten kayıtlıysa ekrana değil, o adrese "zaten hesabınız var" yazılır. | Var | api |
-| HSP-3 | Şifremi unuttum: 6 haneli kod 15 dakika geçerlidir, bir kez kullanılır, 5 yanlış denemede ölür. | Var | api |
+| HSP-3 | Şifremi unuttum: 6 haneli kod 15 dakika geçerlidir, bir kez kullanılır, 5 yanlış denemede ölür. | Var | api, akış |
 | HSP-4 | Parola sıfırlanınca bütün cihazlardaki oturumlar kapanır. | Var | api |
 | HSP-5 | Parola değiştirmek eski parolayı ister; diğer cihazlar kapanır, bu cihaz açık kalır. | Var | api |
 | HSP-6 | Parola en az 8, en çok 128 karakterdir; çok bilinen parolalar ve e-postanın kendisi kabul edilmez. | Var | api |
@@ -35,13 +36,13 @@ Sözlük: **cari** = borç ya da alacak ilişkisi olan kişi veya firma. **Alaca
 
 | No | Kural | Durum | Kontrol |
 |---|---|---|---|
-| OTR-1 | Başarılı ve başarısız her giriş kayda geçer: kim, ne zaman, hangi cihaz, hangi IP, sonuç. Kullanıcı kendi geçmişini Ayarlar'da görür. | Eksik | |
+| OTR-1 | Başarılı ve başarısız her giriş kayda geçer: kim, ne zaman, hangi cihaz, hangi IP, sonuç. Kullanıcı kendi geçmişini Ayarlar'da görür. | Var | api |
 | OTR-2 | Aynı e-posta ve IP için 15 dakikada 5, aynı e-posta için toplam 20 yanlış denemeden sonra giriş 15 dakika durur. Olmayan hesapta da aynı davranır. Aynı anda gönderilen denemeler sınırı aşamaz. | Var | api |
 | OTR-3 | Erişim anahtarı 15 dakika, yenileme anahtarı 60 gün geçerlidir. Her yenilemede ikisi de değişir. | Var | api |
 | OTR-4 | Kullanılıp değişmiş bir yenileme anahtarı tekrar gelirse çalınmış sayılır, oturum kapanır. Yanıt yolda kaybolduysa aynı anahtarla yeniden denenebilir. | Var | api |
-| OTR-5 | Kullanıcı açık cihazlarını görür, istediğini ya da diğerlerinin tümünü kapatır. Kapatılan oturum hemen geçersiz olur. | Eksik | |
-| OTR-6 | Çıkışta sunucudaki oturum kapanır, cihazdaki anahtar ve bildirimler silinir. | Eksik | |
-| OTR-7 | Oturum anahtarı telefonun güvenli deposunda durur. | Eksik | |
+| OTR-5 | Kullanıcı açık cihazlarını görür, istediğini ya da diğerlerinin tümünü kapatır. Kapatılan oturum hemen geçersiz olur. | Var | api |
+| OTR-6 | Çıkışta sunucudaki oturum kapanır, cihazdaki anahtar ve bildirimler silinir. | Var | api, uygulama, akış |
+| OTR-7 | Oturum anahtarı telefonun güvenli deposunda durur. | Denenmedi: kodu var, gerçek telefonda bakılmadı |  |
 
 ## 3. Yetki ve firma ayrımı (YET)
 
@@ -63,7 +64,7 @@ Sözlük: **cari** = borç ya da alacak ilişkisi olan kişi veya firma. **Alaca
 
 | No | Kural | Durum | Kontrol |
 |---|---|---|---|
-| KYT-1 | Kayıt bir cariye bağlıdır ve ya alacak ya borçtur. | Var | api |
+| KYT-1 | Kayıt bir cariye bağlıdır ve ya alacak ya borçtur. | Var | api, akış |
 | KYT-2 | Birimler: ₺, dolar, euro, sterlin, gram altın (24 ayar) ve gram altın (22 ayar). | Varsayım | |
 | KYT-3 | Tutar tam sayı tutulur: para kuruş, altın miligram olarak. Kayan noktalı sayı hiçbir yerde kullanılmaz. | Var | api |
 | KYT-4 | Farklı birimler toplanmaz ve birbirine çevrilmez; toplamlar birim birim gösterilir. | Var | api |
@@ -75,9 +76,9 @@ Sözlük: **cari** = borç ya da alacak ilişkisi olan kişi veya firma. **Alaca
 
 | No | Kural | Durum | Kontrol |
 |---|---|---|---|
-| ODE-1 | Kısmi ödeme girilir ve kalandan düşer. Kalan sıfırlanınca kayıt kapanır. | Var | api |
+| ODE-1 | Kısmi ödeme girilir ve kalandan düşer. Kalan sıfırlanınca kayıt kapanır. | Var | api, akış |
 | ODE-2 | Ödeme kalandan fazla olamaz. Aynı anda iki ödeme girilse de aşılamaz. | Var | api |
-| ODE-3 | Düğmeye iki kez basmak ya da bağlantı kopunca yeniden denemek ikinci bir ödeme (veya kayıt, cari) oluşturmaz. | Var | api |
+| ODE-3 | Düğmeye iki kez basmak ya da bağlantı kopunca yeniden denemek ikinci bir ödeme (veya kayıt, cari) oluşturmaz. | Var | api, uygulama |
 | ODE-4 | Ödeme silinmez, neden yazılarak iptal edilir; tutar kalana geri döner. | Var | api |
 | ODE-5 | Ödeme, kaydın kendi birimiyle girilir (altın borcu gramla kapanır). Tahsil edilen ₺ karşılığı nota yazılabilir. | Varsayım | |
 | ODE-6 | İleri tarihli ödeme girilemez. | Var | api |
@@ -89,18 +90,18 @@ Sözlük: **cari** = borç ya da alacak ilişkisi olan kişi veya firma. **Alaca
 | VAD-1 | "Bugün" Türkiye saatine göre belirlenir. | Var | api |
 | VAD-2 | Vade günü geciken sayılmaz; ertesi gün gecikir. | Varsayım | |
 | VAD-3 | Vadesi belli olmayan kayıt girilebilir; listede en sonda durur, hatırlatması olmaz. | Varsayım | |
-| VAD-4 | Özet ekranında toplam alacak, toplam borç, bugün vadesi gelenler ve gecikenler görünür. | Eksik | |
-| VAD-5 | Vade listesi kayıt sayısı ne olursa olsun tamamını gösterir (parça parça yüklenir). | Eksik | |
+| VAD-4 | Özet ekranında toplam alacak, toplam borç, bugün vadesi gelenler ve gecikenler görünür. | Var | api, akış |
+| VAD-5 | Vade listesi kayıt sayısı ne olursa olsun tamamını gösterir (parça parça yüklenir). | Var | api |
 | VAD-6 | Bir kaydın tek vadesi vardır. Taksit için her taksit ayrı kayıt girilir. | Varsayım | |
 
 ## 8. Hatırlatma (HAT)
 
 | No | Kural | Durum | Kontrol |
 |---|---|---|---|
-| HAT-1 | Vade günü saat 09.00'da telefona bildirim gelir: "Ödemenizin günü geldi" ya da "Tahsilat günü geldi". | Eksik | |
+| HAT-1 | Vade günü saat 09.00'da telefona bildirim gelir: "Ödemenizin günü geldi" ya da "Tahsilat günü geldi". | Denenmedi: hangi gün, hangi metin testli; telefonda bildirimin düştüğü görülmedi | uygulama |
 | HAT-2 | Vadeden 3 gün önce ve vade geçtikten 1 gün sonra da bildirim gelir. | Öneri (uygulandı, kapatmak kolay) | |
-| HAT-3 | Aynı gün birden çok vade varsa tek bildirimde toplanır. | Eksik | |
-| HAT-4 | Kapanan ya da iptal edilen kaydın bildirimi kurulmaz. Bildirimler Ayarlar'dan kapatılabilir. | Eksik | |
+| HAT-3 | Aynı gün birden çok vade varsa tek bildirimde toplanır. | Var | uygulama |
+| HAT-4 | Kapanan ya da iptal edilen kaydın bildirimi kurulmaz. Bildirimler Ayarlar'dan kapatılabilir. | Var | uygulama |
 | HAT-5 | Uygulama uzun süre açılmasa da sunucudan bildirim gider. | Eksik: Firebase hesabı ister. Şimdilik bildirimler telefonun son gördüğü listeye göre kurulur | |
 
 ## 9. Güvenlik (GUV)
@@ -110,7 +111,7 @@ Sözlük: **cari** = borç ya da alacak ilişkisi olan kişi veya firma. **Alaca
 | GUV-1 | Parolalar yalnızca scrypt özetiyle saklanır; hiçbir yanıtta ve günlükte yer almaz. | Var | api |
 | GUV-2 | Oturum anahtarları ve kodlar veritabanında yalnızca özet olarak durur. | Var | api |
 | GUV-3 | Kullanıcıya ham veritabanı hatası gösterilmez, anlaşılır Türkçe açıklama gösterilir. | Var | api |
-| GUV-4 | Yayın sürümü düz HTTP ile sunucuya bağlanmaz. | Eksik | |
+| GUV-4 | Yayın sürümü düz HTTP ile sunucuya bağlanmaz. | Var | uygulama |
 | GUV-5 | Üretimde gizli anahtar ya da e-posta sağlayıcısı yoksa sunucu açılmaz. Kodlar günlüğe yalnızca geliştirmede yazılır. | Var | api |
 | GUV-6 | IP başına istek sınırı vardır. | Var | api |
 
