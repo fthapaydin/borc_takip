@@ -3,8 +3,8 @@ import '../core/units.dart';
 import 'api_client.dart';
 import 'models.dart';
 
-Page<T> _page<T>(Json json, T Function(Json) read) =>
-    Page<T>((json['items']! as List<Object?>).cast<Json>().map(read).toList(), json['next'] as String?);
+Chunk<T> _page<T>(Json json, T Function(Json) read) =>
+    Chunk<T>((json['items']! as List<Object?>).cast<Json>().map(read).toList(), json['next'] as String?);
 
 /// Cari, borç/alacak ve ödeme uçları. `requestId` ekranda bir kez üretilir:
 /// düğmeye iki kez basmak ya da yeniden denemek ikinci kayıt açmaz (ODE-3).
@@ -14,25 +14,17 @@ class Ledger {
 
   Future<Summary> summary() async => Summary(await _api.get('/summary'));
 
-  Future<Page<Contact>> contacts({String search = '', bool archived = false, String? after}) async => _page(
-    await _api.get('/contacts', <String, String>{'q': search, 'archived': '$archived', 'after': ?after}),
-    Contact.new,
-  );
+  Future<Chunk<Contact>> contacts({String search = '', bool archived = false, String? after}) async =>
+      _page(await _api.get('/contacts', <String, String>{'q': search, 'archived': '$archived', 'after': ?after}), Contact.new);
   Future<Contact> contact(String id) async => Contact(await _api.get('/contacts/$id'));
   Future<String> addContact(String requestId, {required String name, String? phone, String? note}) async =>
       (await _api.post('/contacts', <String, Object?>{'requestId': requestId, 'name': name, 'phone': phone, 'note': note}))['id']! as String;
   Future<void> updateContact(String id, {required String name, String? phone, String? note}) =>
       _api.put('/contacts/$id', <String, Object?>{'name': name, 'phone': phone, 'note': note});
-  Future<void> archiveContact(String id, {required bool archived}) =>
-      _api.post('/contacts/$id/archive', <String, Object?>{'archived': archived});
+  Future<void> archiveContact(String id, {required bool archived}) => _api.post('/contacts/$id/archive', <String, Object?>{'archived': archived});
 
-  Future<Page<Debt>> debts({required String status, Direction? direction, String? contactId, String? after}) async => _page(
-    await _api.get('/debts', <String, String>{
-      'status': status,
-      'direction': ?direction?.code,
-      'contactId': ?contactId,
-      'after': ?after,
-    }),
+  Future<Chunk<Debt>> debts({required String status, Direction? direction, String? contactId, String? after}) async => _page(
+    await _api.get('/debts', <String, String>{'status': status, 'direction': ?direction?.code, 'contactId': ?contactId, 'after': ?after}),
     Debt.new,
   );
   Future<List<Debt>> reminders() async => _page(await _api.get('/debts/reminders'), Debt.new).items;
@@ -73,7 +65,12 @@ class Account {
   final ApiClient _api;
 
   Future<String> register({required String fullName, required String firmName, required String email, required String password}) async =>
-      (await _api.open('/auth/register', <String, Object?>{'fullName': fullName, 'firmName': firmName, 'email': email, 'password': password}))['registrationId']!
+      (await _api.open('/auth/register', <String, Object?>{
+            'fullName': fullName,
+            'firmName': firmName,
+            'email': email,
+            'password': password,
+          }))['registrationId']!
           as String;
   Future<void> verifyRegistration(String registrationId, String code) async =>
       _api.acceptTokens(await _api.open('/auth/register/verify', <String, Object?>{'registrationId': registrationId, 'code': code}));

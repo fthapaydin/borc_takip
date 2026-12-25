@@ -1,11 +1,11 @@
 {
-    "name": "borc_takip",
-    "short_name": "borc_takip",
+    "name": "Borç takibi",
+    "short_name": "Borç takibi",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Borç ve alacak takibi",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

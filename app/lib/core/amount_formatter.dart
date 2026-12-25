@@ -13,10 +13,8 @@ class AmountFormatter extends TextInputFormatter {
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
     String text = newValue.text;
     final int cursor = newValue.selection.baseOffset;
-    final bool typedDot =
-        cursor > 0 && text.length == oldValue.text.length + 1 && text[cursor - 1] == '.';
-    final bool pastedDecimalDot =
-        text.length > oldValue.text.length + 1 && !text.contains(',') && !RegExp(r'^\d{1,3}(\.\d{3})*$').hasMatch(text);
+    final bool typedDot = cursor > 0 && text.length == oldValue.text.length + 1 && text[cursor - 1] == '.';
+    final bool pastedDecimalDot = text.length > oldValue.text.length + 1 && !text.contains(',') && !RegExp(r'^\d{1,3}(\.\d{3})*$').hasMatch(text);
     if (typedDot) {
       text = text.replaceRange(cursor - 1, cursor, ',');
     } else if (pastedDecimalDot && '.'.allMatches(text).length == 1) {
@@ -40,7 +38,12 @@ class AmountFormatter extends TextInputFormatter {
       offset--;
       if (result[offset] != '.') left--;
     }
-    return TextEditingValue(text: result, selection: TextSelection.collapsed(offset: offset));
+    // İmleç binlik noktasının önünde durur; yoksa silme tuşu yalnızca noktayı siler ve takılır
+    if (offset > 0 && result[offset - 1] == '.') offset--;
+    return TextEditingValue(
+      text: result,
+      selection: TextSelection.collapsed(offset: offset),
+    );
   }
 
   static String _significant(String s) => s.replaceAll(RegExp(r'[^\d,]'), '');

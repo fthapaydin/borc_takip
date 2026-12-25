@@ -39,8 +39,7 @@ enum Unit {
   }
 }
 
-String groupThousands(String digits) =>
-    digits.replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => '.');
+String groupThousands(String digits) => digits.replaceAllMapped(RegExp(r'\B(?=(\d{3})+$)'), (_) => '.');
 
 /// Sunucudaki sınırla aynıdır (backend/src/modules/debts/routes.ts).
 const int maxAmount = 1000000000000;

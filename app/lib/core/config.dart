@@ -11,10 +11,7 @@ Future<String> loadBrand() async {
 
 /// Adres derlemede verilir: `--dart-define=API_URL=https://...`
 /// Verilmezse yerel sunucu kullanılır; Android emülatörü bilgisayara 10.0.2.2 ile ulaşır.
-Uri apiUrl({
-  String defined = const String.fromEnvironment('API_URL'),
-  bool release = kReleaseMode,
-}) {
+Uri apiUrl({String defined = const String.fromEnvironment('API_URL'), bool release = kReleaseMode}) {
   final bool android = !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
   final Uri uri = Uri.parse(defined.isNotEmpty ? defined : 'http://${android ? '10.0.2.2' : 'localhost'}:4100/api/v1');
   // GUV-4: parola ve oturum anahtarı düz HTTP ile gitmez

@@ -10,8 +10,7 @@ void showMessage(BuildContext context, String text) => ScaffoldMessenger.of(cont
   ..hideCurrentSnackBar()
   ..showSnackBar(SnackBar(content: Text(text)));
 
-Future<T?> push<T>(BuildContext context, Widget screen) =>
-    Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => screen));
+Future<T?> push<T>(BuildContext context, Widget screen) => Navigator.of(context).push<T>(MaterialPageRoute<T>(builder: (_) => screen));
 
 /// Geniş ekranda (web, tablet) satırlar aşırı uzamaz.
 class Narrow extends StatelessWidget {
@@ -73,10 +72,7 @@ class EmptyNote extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         Text(title, style: Theme.of(context).textTheme.titleMedium),
-        if (body != null) ...<Widget>[
-          const SizedBox(height: 6),
-          Text(body!, style: TextStyle(color: Ink.of(context).muted)),
-        ],
+        if (body != null) ...<Widget>[const SizedBox(height: 6), Text(body!, style: TextStyle(color: Tones.of(context).muted))],
       ],
     ),
   );
@@ -99,7 +95,7 @@ class SectionTitle extends StatelessWidget {
             child: Text(text, style: Theme.of(context).textTheme.titleMedium?.copyWith(color: color)),
           ),
         ),
-        if (trailing != null) Text(trailing!, style: TextStyle(color: Ink.of(context).muted)),
+        if (trailing != null) Text(trailing!, style: TextStyle(color: Tones.of(context).muted)),
       ],
     ),
   );
@@ -112,17 +108,14 @@ class Sheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Ink ink = Ink.of(context);
+    final Tones ink = Tones.of(context);
     return Material(
       color: ink.sheet,
       shape: Border.symmetric(horizontal: BorderSide(color: ink.rule)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          for (final (int i, Widget child) in children.indexed) ...<Widget>[
-            if (i > 0) const Divider(indent: 20),
-            child,
-          ],
+          for (final (int i, Widget child) in children.indexed) ...<Widget>[if (i > 0) const Divider(indent: 20), child],
         ],
       ),
     );
@@ -140,7 +133,10 @@ class BusyButton extends StatelessWidget {
   Widget build(BuildContext context) => FilledButton(
     onPressed: busy ? null : onPressed,
     child: busy
-        ? Semantics(label: 'Bekleyin', child: const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)))
+        ? Semantics(
+            label: 'Bekleyin',
+            child: const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+          )
         : Text(label),
   );
 }
@@ -172,7 +168,11 @@ mixin SubmitState<W extends ConsumerStatefulWidget> on ConsumerState<W> {
           padding: const EdgeInsets.only(bottom: 12),
           child: Semantics(
             liveRegion: true,
-            child: Text(error!, key: const ValueKey<String>('hata'), style: TextStyle(color: Ink.of(context).late, fontWeight: FontWeight.w500)),
+            child: Text(
+              error!,
+              key: const ValueKey<String>('hata'),
+              style: TextStyle(color: Tones.of(context).late, fontWeight: FontWeight.w500),
+            ),
           ),
         );
 }
@@ -210,7 +210,7 @@ Future<String?> askReason(BuildContext context, {required String title, required
           onPressed: () {
             if (form.currentState!.validate()) Navigator.pop(context, text.text.trim());
           },
-          child: Text(action, style: TextStyle(color: Ink.of(context).late)),
+          child: Text(action, style: TextStyle(color: Tones.of(context).late)),
         ),
       ],
     ),
@@ -230,3 +230,24 @@ Future<bool> confirm(BuildContext context, {required String title, required Stri
       ),
     ) ??
     false;
+
+/// Solda ad, sağda tutar. Büyük yazıda ya da uzun tutarda sağ taraf en çok %60 yer kaplar ve küçülür.
+class SplitRow extends StatelessWidget {
+  const SplitRow({required this.left, required this.right, super.key});
+  final Widget left;
+  final Widget right;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints box) => Row(
+      children: <Widget>[
+        Expanded(child: left),
+        const SizedBox(width: 12),
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: box.maxWidth * 0.6),
+          child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerRight, child: right),
+        ),
+      ],
+    ),
+  );
+}

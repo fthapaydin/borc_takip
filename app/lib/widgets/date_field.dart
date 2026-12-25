@@ -3,7 +3,16 @@ import 'package:material_ui/material_ui.dart';
 import '../core/dates.dart';
 
 class DateField extends StatelessWidget {
-  const DateField({required this.label, required this.value, required this.onChanged, this.first, this.last, this.emptyText = '', this.onClear, super.key});
+  const DateField({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    this.first,
+    this.last,
+    this.emptyText = '',
+    this.onClear,
+    super.key,
+  });
   final String label;
   final DateTime? value;
   final ValueChanged<DateTime> onChanged;

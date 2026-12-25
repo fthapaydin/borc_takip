@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Defter renkleri. Alacak yeşil, borç hardal; kırmızı yalnızca gecikme ve hata içindir.
 /// Metin renkleri kendi zemininde en az 4,5:1 kontrast verir.
-class Ink extends ThemeExtension<Ink> {
-  const Ink({
+class Tones extends ThemeExtension<Tones> {
+  const Tones({
     required this.paper,
     required this.sheet,
     required this.rule,
@@ -23,7 +23,7 @@ class Ink extends ThemeExtension<Ink> {
   final Color payable;
   final Color late;
 
-  static const Ink light = Ink(
+  static const Tones light = Tones(
     paper: Color(0xFFF2F4F7),
     sheet: Color(0xFFFFFFFF),
     rule: Color(0xFFD3DAE2),
@@ -33,7 +33,7 @@ class Ink extends ThemeExtension<Ink> {
     payable: Color(0xFF805300),
     late: Color(0xFFB3261E),
   );
-  static const Ink dark = Ink(
+  static const Tones dark = Tones(
     paper: Color(0xFF0D1320),
     sheet: Color(0xFF151D2D),
     rule: Color(0xFF2B364B),
@@ -44,23 +44,25 @@ class Ink extends ThemeExtension<Ink> {
     late: Color(0xFFFF9184),
   );
 
-  static Ink of(BuildContext context) => Theme.of(context).extension<Ink>()!;
+  static Tones of(BuildContext context) => Theme.of(context).extension<Tones>()!;
 
   @override
-  Ink copyWith() => this;
+  Tones copyWith() => this;
   @override
-  Ink lerp(Ink? other, double t) => other == null || t < 0.5 ? this : other;
+  Tones lerp(Tones? other, double t) => other == null || t < 0.5 ? this : other;
 }
 
 ThemeData buildTheme(Brightness brightness) {
-  final Ink ink = brightness == Brightness.dark ? Ink.dark : Ink.light;
+  final Tones ink = brightness == Brightness.dark ? Tones.dark : Tones.light;
   const String family = 'IBMPlexSans';
   final BorderRadius corner = BorderRadius.circular(6);
   final RoundedRectangleBorder shape = RoundedRectangleBorder(borderRadius: corner);
   TextStyle style(double size, FontWeight weight, [Color? color]) =>
       TextStyle(fontFamily: family, fontSize: size, fontWeight: weight, color: color ?? ink.text, height: 1.35);
-  OutlineInputBorder border(Color c, [double w = 1]) =>
-      OutlineInputBorder(borderRadius: corner, borderSide: BorderSide(color: c, width: w));
+  OutlineInputBorder border(Color c, [double w = 1]) => OutlineInputBorder(
+    borderRadius: corner,
+    borderSide: BorderSide(color: c, width: w),
+  );
 
   return ThemeData(
     brightness: brightness,
@@ -159,7 +161,12 @@ ThemeData buildTheme(Brightness brightness) {
       height: 68,
       labelTextStyle: WidgetStatePropertyAll<TextStyle>(style(13, FontWeight.w500)),
     ),
-    dialogTheme: DialogThemeData(backgroundColor: ink.sheet, shape: shape, titleTextStyle: style(18, FontWeight.w600), contentTextStyle: style(15, FontWeight.w400)),
+    dialogTheme: DialogThemeData(
+      backgroundColor: ink.sheet,
+      shape: shape,
+      titleTextStyle: style(18, FontWeight.w600),
+      contentTextStyle: style(15, FontWeight.w400),
+    ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: ink.paper,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(12))),

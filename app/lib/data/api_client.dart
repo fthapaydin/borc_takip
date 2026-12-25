@@ -14,8 +14,7 @@ class ApiException implements Exception {
   final String code;
   final String message;
 
-  static const ApiException offline =
-      ApiException('baglanti_yok', 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.');
+  static const ApiException offline = ApiException('baglanti_yok', 'Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.');
 
   @override
   String toString() => message;

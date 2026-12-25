@@ -105,10 +105,7 @@ class Payment {
 }
 
 class HistoryEntry {
-  HistoryEntry(Json j)
-    : action = j['action']! as String,
-      details = j['details']! as Json,
-      at = DateTime.parse(j['createdAt']! as String);
+  HistoryEntry(Json j) : action = j['action']! as String, details = j['details']! as Json, at = DateTime.parse(j['createdAt']! as String);
 
   final String action;
   final Json details;
@@ -129,9 +126,7 @@ class HistoryEntry {
 }
 
 class DebtDetail extends Debt {
-  DebtDetail(super.j)
-    : payments = _list(j['payments']).map(Payment.new).toList(),
-      history = _list(j['history']).map(HistoryEntry.new).toList();
+  DebtDetail(super.j) : payments = _list(j['payments']).map(Payment.new).toList(), history = _list(j['history']).map(HistoryEntry.new).toList();
 
   final List<Payment> payments;
   final List<HistoryEntry> history;
@@ -202,8 +197,8 @@ class LoginEvent {
   };
 }
 
-class Page<T> {
-  const Page(this.items, this.next);
+class Chunk<T> {
+  const Chunk(this.items, this.next);
   final List<T> items;
   final String? next;
 }

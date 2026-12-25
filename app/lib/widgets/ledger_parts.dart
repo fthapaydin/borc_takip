@@ -6,8 +6,7 @@ import '../data/models.dart';
 import '../features/debts/debt_screen.dart';
 import 'common.dart';
 
-Color directionColor(BuildContext context, Direction d) =>
-    d == Direction.receivable ? Ink.of(context).receivable : Ink.of(context).payable;
+Color directionColor(BuildContext context, Direction d) => d == Direction.receivable ? Tones.of(context).receivable : Tones.of(context).payable;
 
 /// Defterin iki sütunu: solda alacak, sağda borç. Toplamın altındaki çift çizgi muhasebedeki
 /// "hesap burada kapanır" işaretidir. Birimler toplanmadan alt alta yazılır (KYT-4).
@@ -18,7 +17,7 @@ class TwoColumns extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Ink ink = Ink.of(context);
+    final Tones ink = Tones.of(context);
     return Material(
       color: ink.sheet,
       shape: Border.symmetric(horizontal: BorderSide(color: ink.rule)),
@@ -38,7 +37,7 @@ class TwoColumns extends StatelessWidget {
   Widget _column(BuildContext context, Direction direction) {
     final List<Balance> rows = balances.where((Balance b) => b.direction == direction).toList();
     final Color color = directionColor(context, direction);
-    final Color rule = Ink.of(context).rule;
+    final Color rule = Tones.of(context).rule;
     return InkWell(
       onTap: onTap == null ? null : () => onTap!(direction),
       child: Padding(
@@ -46,9 +45,12 @@ class TwoColumns extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Text(direction.label, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+            Text(
+              direction.label,
+              style: TextStyle(color: color, fontWeight: FontWeight.w600),
+            ),
             const SizedBox(height: 8),
-            if (rows.isEmpty) Text('Yok', style: TextStyle(color: Ink.of(context).muted, fontSize: 18)),
+            if (rows.isEmpty) Text('Yok', style: TextStyle(color: Tones.of(context).muted, fontSize: 18)),
             for (final Balance b in rows)
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
@@ -79,9 +81,9 @@ class DebtRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Ink ink = Ink.of(context);
+    final Tones ink = Tones.of(context);
     final String title = showContact ? debt.contactName : (debt.description ?? '${longDate(debt.issueDate)} tarihli kayıt');
-    final (String when, Color whenColor) = switch (debt.status) {
+    final (String subtitle, Color subtitleColor) = switch (debt.status) {
       DebtStatus.paid => ('Kapandı', ink.muted),
       DebtStatus.cancelled => ('İptal edildi', ink.muted),
       DebtStatus.overdue => (dueText(debt.dueDate), ink.late),
@@ -93,28 +95,31 @@ class DebtRow extends StatelessWidget {
         onTap: () => push<void>(context, DebtScreen(debt.id)),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          child: Row(
-            children: <Widget>[
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w500)),
-                    const SizedBox(height: 2),
-                    Text(when, style: TextStyle(color: whenColor, fontSize: 13)),
-                  ],
+          child: SplitRow(
+            left: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w500),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: <Widget>[
-                  Text(debt.unit.format(debt.isOpen ? debt.remaining : debt.amount), style: const TextStyle(fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 2),
-                  Text(debt.direction.label, style: TextStyle(color: directionColor(context, debt.direction), fontSize: 13, fontWeight: FontWeight.w500)),
-                ],
-              ),
-            ],
+                const SizedBox(height: 2),
+                Text(subtitle, style: TextStyle(color: subtitleColor, fontSize: 13)),
+              ],
+            ),
+            right: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: <Widget>[
+                Text(debt.unit.format(debt.isOpen ? debt.remaining : debt.amount), style: const TextStyle(fontWeight: FontWeight.w600)),
+                const SizedBox(height: 2),
+                Text(
+                  debt.direction.label,
+                  style: TextStyle(color: directionColor(context, debt.direction), fontSize: 13, fontWeight: FontWeight.w500),
+                ),
+              ],
+            ),
           ),
         ),
       ),

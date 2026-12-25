@@ -10,7 +10,7 @@ class PagedList<T> extends StatefulWidget {
 
   final Object source;
   final int version;
-  final Future<Page<T>> Function(String? after) fetch;
+  final Future<Chunk<T>> Function(String? after) fetch;
   final Widget Function(T item) row;
   final Widget empty;
 
@@ -45,7 +45,7 @@ class _PagedListState<T> extends State<PagedList<T>> {
     _loading = true;
     _error = null;
     try {
-      final Page<T> page = await widget.fetch(more ? _next : null);
+      final Chunk<T> page = await widget.fetch(more ? _next : null);
       if (!mounted || run != _run) return;
       setState(() {
         _items = <T>[if (more) ..._items!, ...page.items];
@@ -62,9 +62,7 @@ class _PagedListState<T> extends State<PagedList<T>> {
   Widget build(BuildContext context) {
     final List<T>? items = _items;
     if (items == null) {
-      return _error == null
-          ? const Center(child: CircularProgressIndicator())
-          : Problem(message: errorText(_error!), onRetry: () => setState(_load));
+      return _error == null ? const Center(child: CircularProgressIndicator()) : Problem(message: errorText(_error!), onRetry: () => setState(_load));
     }
     return RefreshIndicator(
       onRefresh: _load,
@@ -78,7 +76,10 @@ class _PagedListState<T> extends State<PagedList<T>> {
           if (i < items.length) return widget.row(items[i]);
           if (_error != null) return Problem(message: errorText(_error!), onRetry: () => setState(() => _load(more: true)));
           WidgetsBinding.instance.addPostFrameCallback((_) => _load(more: true));
-          return const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()));
+          return const Padding(
+            padding: EdgeInsets.all(24),
+            child: Center(child: CircularProgressIndicator()),
+          );
         },
       ),
     );
